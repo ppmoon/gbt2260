@@ -23,6 +23,15 @@ func NewGBT2260() *BGT2260 {
 			}
 			//过滤下数据构造插入lCode
 			var lCode = stringParse(cell[0])
+			// 直辖市的数据从省级直接到区县。先补齐市级节点，避免它沿用首个区县的名称。
+			if len(lCode) == 3 {
+				switch lCode[0] {
+				case "11", "12", "31", "50":
+					if province := t.Root().children[lCode[0]]; province != nil {
+						t.Add(lCode[:2], province.value)
+					}
+				}
+			}
 			//创建trie树
 			trieRoot := t
 			trieRoot.Add(lCode, cell[1])
